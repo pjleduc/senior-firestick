@@ -13,7 +13,9 @@ apps: which apps a person wants is up to them (see "One person's setup" below).
 - Larger system text (font scale 1.3).
 - A **Wi-Fi tile** (built here, `wifi-tile/`) that opens the Wi-Fi settings in one press, for the most
   common "it doesn't work" call.
-- Amazon's featured-content autoplay off, faster menu animations.
+- Amazon's featured-content autoplay off, no pop-up notifications over the show, no FireFrame
+  "update available" messages, faster menu animations.
+- Optional: high-contrast text, a friendlier device name (`config/stick.conf`).
 
 **Private**
 - Device usage data, app usage data and interest-based ads off; a fresh advertising ID.
@@ -30,7 +32,8 @@ apps: which apps a person wants is up to them (see "One person's setup" below).
 2. Edit `config/stick.conf` if you like (clock, text size, weather city, wallpaper).
 3. `scripts/setup-stick.sh <stick-ip> --dry-run`, then without `--dry-run`. On the TV, tick
    **Always allow from this computer**.
-4. Finish with the remote: [SETUP.md](SETUP.md) (about 10 minutes).
+4. Finish at the TV: [SETUP.md](SETUP.md). Everything the script can do remotely, it does; SETUP.md is
+   only what needs a person with the remote, plus optional extras.
 
 Needs `adb` and, for the Wi-Fi tile, a JDK and the Android build tools (see `wifi-tile/scripts/build.sh`).
 
@@ -44,6 +47,12 @@ Fire OS 7/8 sticks should work; packages missing on a model are skipped. Fire OS
 - Uninstall `com.fireframe.home` to go back to Amazon's home screen.
 
 ## Known limits
+
+- **The remote can't be simplified without root.** The app buttons (Prime Video, Netflix, Disney+...),
+  Live/Guide, Recents and Settings are handled inside Amazon's system before any app sees them.
+  Amazon's one switch that disables the app buttons (`com.amazon.tv.oobe.RESTRICT_REMOTE_BUTTONS`, used
+  during first setup) also disables the Home button, so it is not usable. SETUP.md has the physical
+  workarounds.
 
 - FireFrame's dock order, folders and hidden apps can only be set with the remote (SETUP.md).
 - After a reboot Amazon turns two internal flags back on (`pact_usage_collection_enabled`,

@@ -23,8 +23,9 @@ FF_URL=https://github.com/dyascj/FireFrame/releases/download/v1.4.0/fireframe-1.
 FF_SHA=be806c7c0cefb158388d1223795ab4cd317737836d35d3a6a93dbab3794a45f7
 FF=com.fireframe.home
 FF_SVC=$FF/$FF.HomeService
-# Keys from FireFrame's SettingsPages.java. Dock order, folders and hidden apps can't be set this way.
-FF_SET="clock=$CLOCK,clock_size=$CLOCK_SIZE,date=$SHOW_DATE,night=off,dock_size=$DOCK_SIZE,dock_fit=on,hud=on,amazon_block=on,labels=$LABELS"
+# Keys from FireFrame's SettingsPages.java. update_check=off: no "update available" message on the
+# home screen (re-running this script is how the pinned version gets updated). Dock order, folders and hidden apps can't be set this way.
+FF_SET="update_check=off,clock=$CLOCK,clock_size=$CLOCK_SIZE,date=$SHOW_DATE,night=off,dock_size=$DOCK_SIZE,dock_fit=on,hud=on,amazon_block=on,labels=$LABELS"
 
 say(){ printf '\n== %s\n' "$*"; }
 run(){ if [ "$DRY" = --dry-run ]; then echo "  would: $*" >&2; else "$@"; fi; }
@@ -64,6 +65,9 @@ put system font_scale "$FONT_SCALE"
 put global com.amazon.tv.settings.featured_item_video_enabled 0   # no autoplaying trailers
 put global com.amazon.tv.settings.featured_item_video_volume 0.0
 for k in window_animation_scale transition_animation_scale animator_duration_scale; do put global $k "$ANIMATION_SCALE"; done
+put global heads_up_notifications_enabled 0                      # no pop-ups over the show
+put secure high_text_contrast_enabled "$([ "$HIGH_CONTRAST_TEXT" = on ] && echo 1 || echo 0)"
+[ -n "$DEVICE_NAME" ] && put global device_name "$DEVICE_NAME"
 
 say "Privacy"
 put secure USAGE_METRICS_UPLOAD_ENABLED 0          # Device Usage Data
