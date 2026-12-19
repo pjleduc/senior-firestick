@@ -1,9 +1,14 @@
 #!/bin/zsh
-# Gradle-free build of the Wi-Fi tile APK (same toolchain as epico-home).
+# Gradle-free build of the Wi-Fi tile APK. Needs a JDK (17+) and the Android SDK build-tools
+# (aapt2, d8, zipalign, apksigner) plus an android.jar for API 29+.
+# Override: ANDROID_SDK, BUILD_TOOLS (dir), ANDROID_JAR, JAVA_HOME.
 set -eu
 ROOT=${0:A:h}/..
-SDK=$HOME/.local/share/android-sdk; BT=$SDK/build-tools/android-15; AJ=$SDK/platforms/android-10/android.jar
-export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home; export PATH=$JAVA_HOME/bin:$PATH
+SDK=${ANDROID_SDK:-${ANDROID_HOME:-$HOME/.local/share/android-sdk}}
+BT=${BUILD_TOOLS:-$(ls -d $SDK/build-tools/*(/N) | tail -1)}
+AJ=${ANDROID_JAR:-$(ls $SDK/platforms/*/android.jar(N) | tail -1)}
+[ -n "${JAVA_HOME:-}" ] || { for j in /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home /opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home; do [ -d $j ] && export JAVA_HOME=$j && break; done; }
+[ -n "${JAVA_HOME:-}" ] && export PATH=$JAVA_HOME/bin:$PATH
 APP=$ROOT/app; OUT=$ROOT/build; KS=$ROOT/keystore
 VC=${VERSION_CODE:-$(date +%y%m%d%H)}
 rm -rf $OUT; mkdir -p $OUT/classes $OUT/tools
