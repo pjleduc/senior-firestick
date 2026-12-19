@@ -27,7 +27,7 @@ FF_SVC=$FF/$FF.HomeService
 FF_SET="clock=$CLOCK,clock_size=$CLOCK_SIZE,date=$SHOW_DATE,night=off,dock_size=$DOCK_SIZE,dock_fit=on,hud=on,amazon_block=on,labels=$LABELS"
 
 say(){ printf '\n== %s\n' "$*"; }
-run(){ if [ "$DRY" = --dry-run ]; then echo "  would: $*"; else "$@"; fi; }
+run(){ if [ "$DRY" = --dry-run ]; then echo "  would: $*" >&2; else "$@"; fi; }
 tv(){ adb -s "$IP" shell "$@" </dev/null | tr -d '\r'; }
 put(){ run adb -s "$IP" shell settings put "$1" "$2" "$3"; }
 has(){ tv pm list packages "$1" | grep -qx "package:$1"; }
@@ -44,15 +44,17 @@ adb connect "$IP" >/dev/null || true
 for _ in $(seq 1 30); do [ "$(adb -s "$IP" get-state 2>/dev/null)" = device ] && break; echo "  waiting: tick \"Always allow\" on the TV"; sleep 3; done
 [ "$(adb -s "$IP" get-state 2>/dev/null)" = device ] || { echo "Not connected. Is ADB debugging on?" >&2; exit 1; }
 model=$(tv getprop ro.product.model); sdk=$(tv getprop ro.build.version.sdk)
-echo "  $model, Fire OS $(tv getprop ro.build.version.name), Android API $sdk"
+echo "  $model, $(tv getprop ro.build.version.name), Android API $sdk"
 [ "$sdk" -ge 28 ] || echo "  NOTE: tested on Fire OS 8 (API 30). Fire OS 6 is untested; prefer --dry-run first."
 
 STATE=$ROOT/state/$(echo "$IP" | tr ':.' '__'); export STATE
 say "Backup of current settings"
-B=$STATE/backup-$(date +%Y%m%d-%H%M); mkdir -p "$B"
-for ns in global secure system; do tv settings list $ns > "$B/settings-$ns.txt"; done
-tv pm list packages -d | sed 's/package://' > "$B/disabled.txt"
-echo "  $B"
+if [ "$DRY" = --dry-run ]; then echo "  would save to $STATE/backup-<date>/"; else
+  B=$STATE/backup-$(date +%Y%m%d-%H%M); mkdir -p "$B"
+  for ns in global secure system; do tv settings list $ns > "$B/settings-$ns.txt"; done
+  tv pm list packages -d | sed 's/package://' > "$B/disabled.txt"
+  echo "  $B"
+fi
 
 say "Debloat (Amazon ads, tracking, telemetry, demos; disable only)"
 if [ "$DRY" = --dry-run ]; then echo "  would run scripts/debloat-stick.sh"; else "$ROOT/scripts/debloat-stick.sh" "$IP"; fi
@@ -99,4 +101,4 @@ if [ -n "$WALLPAPER" ]; then
   sleep 2; run adb -s "$IP" shell rm -f $W
 fi
 
-say "Done. Finish with the remote: SETUP.md step 3$([ -f "$ROOT/profile/SETUP.md" ] && echo ', then profile/SETUP.md')."
+say "Done. Finish with the remote: SETUP.md$([ -f "$ROOT/profile/SETUP.md" ] && echo ', then profile/SETUP.md')."
