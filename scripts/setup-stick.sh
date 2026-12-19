@@ -67,7 +67,7 @@ put global com.amazon.tv.settings.featured_item_video_volume 0.0
 for k in window_animation_scale transition_animation_scale animator_duration_scale; do put global $k "$ANIMATION_SCALE"; done
 put global heads_up_notifications_enabled 0                      # no pop-ups over the show
 put secure high_text_contrast_enabled "$([ "$HIGH_CONTRAST_TEXT" = on ] && echo 1 || echo 0)"
-[ -n "$DEVICE_NAME" ] && put global device_name "$DEVICE_NAME"
+if [ -n "$DEVICE_NAME" ]; then put global device_name "$DEVICE_NAME"; put secure bluetooth_name "$DEVICE_NAME"; fi
 
 say "Privacy"
 put secure USAGE_METRICS_UPLOAD_ENABLED 0          # Device Usage Data
