@@ -1,0 +1,62 @@
+# Senior Fire TV Stick
+
+Turns an Amazon Fire TV Stick into a TV an older person can use without help, and stops Amazon from
+watching what they do. One script over ADB, no root, everything reversible. It installs no streaming
+apps: which apps a person wants is up to them (see "One person's setup" below).
+
+## What it does
+
+**Simple to use**
+- [FireFrame](https://github.com/dyascj/FireFrame) replaces Amazon's home screen: one row of big tiles,
+  large clock and date, optional weather and your own wallpaper, no ads or autoplaying trailers.
+  The Home button keeps bringing it back. Amazon's launcher is not removed.
+- Larger system text (font scale 1.3).
+- A **Wi-Fi tile** (built here, `wifi-tile/`) that opens the Wi-Fi settings in one press, for the most
+  common "it doesn't work" call.
+- Amazon's featured-content autoplay off, faster menu animations.
+
+**Private**
+- Device usage data, app usage data and interest-based ads off; a fresh advertising ID.
+- Location off, Alexa wake word off.
+- About 30 Amazon ad, tracking (including ACR screen fingerprinting), telemetry and demo packages
+  disabled (`config/packages.txt`). Packages Amazon won't let you disable get no background running and
+  no background data (`config/protected.txt`). Settings, remote pairing, input switching, the Appstore
+  and updates are never touched (`config/never-disable.txt`).
+
+## Use
+
+1. On the stick: Settings > My Fire TV > About, press OK 7 times on the stick's name. Then Developer
+   Options > **ADB debugging ON**. Note the IP under About > Network.
+2. Edit `config/stick.conf` if you like (clock, text size, weather city, wallpaper).
+3. `scripts/setup-stick.sh <stick-ip> --dry-run`, then without `--dry-run`. On the TV, tick
+   **Always allow from this computer**.
+4. Finish with the remote: [SETUP.md](SETUP.md) (about 10 minutes).
+
+Needs `adb` and, for the Wi-Fi tile, a JDK and the Android build tools (see `wifi-tile/scripts/build.sh`).
+
+**Tested on** the Fire TV Stick 4K Max 2nd gen (AFTKRT), Fire OS 8.1.8.6, including reboots. Other
+Fire OS 7/8 sticks should work; packages missing on a model are skipped. Fire OS 6 is untested.
+
+## Undo
+
+- `scripts/restore-stick.sh <stick-ip>` re-enables every package it disabled.
+- The settings before the run are saved in `state/<ip>/backup-*/` (not committed).
+- Uninstall `com.fireframe.home` to go back to Amazon's home screen.
+
+## Known limits
+
+- FireFrame's dock order, folders and hidden apps can only be set with the remote (SETUP.md).
+- After a reboot Amazon turns two internal flags back on (`pact_usage_collection_enabled`,
+  `alexa_wake_word_disabled`). The on-screen Privacy toggles stay off; re-running the script resets them.
+- A Fire OS update may re-enable a few packages. Re-run the script after updates.
+- "Unable to Detect Your Remote" right after a reboot is the remote waking up; OK dismisses it.
+
+## One person's setup
+
+Keep `main` generic. For a specific person, make a branch and add a `profile/` folder:
+- `profile/profile.conf` overrides `config/stick.conf` (their city, their wallpaper).
+- `profile/apps.sh` installs their apps; it runs inside setup-stick.sh with `IP`, `ROOT`, `CACHE` and
+  the helpers `run`, `tv`, `has`, `fetch` available.
+- `profile/SETUP.md` lists their hand steps (dock order, folders, sign-ins).
+
+Merge `main` into the branch to pick up improvements. A branch with personal details belongs in a private copy of the repo (GitHub visibility is per repository, not per branch).
