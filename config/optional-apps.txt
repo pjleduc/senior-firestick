@@ -1,0 +1,11 @@
+# Amazon apps some people do use. setup-stick.sh turns off only the ones named in REMOVE_AMAZON_APPS
+# ("all" = every line). Disabled, never uninstalled: restore-stick.sh turns them back on.
+# See what is really used first: scripts/app-usage.sh <stick-ip>
+# name     package
+kids       com.amazon.tahoe
+luna       com.amazon.spiderpork
+minitv     com.amazon.minitv.android.app
+music      com.amazon.bueller.music
+photos     com.amazon.bueller.photos
+games      com.amazon.gamehub
+smarthome  com.amazon.smarthomemapviewapp
