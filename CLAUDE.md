@@ -9,7 +9,7 @@ technical. You run the scripts; they hold the remote. Explain each step in plain
   About. Fire TV: Settings > My Fire TV > About.) Other boxes are untested: say so and stop unless they want to experiment.
 - Which apps does the person watch, in what order? Suggest 6 or fewer.
 - Anything about their eyesight, hearing or hands that should change the defaults (text size, contrast, captions)?
-- Is this computer on the same network as the TV? It must be.
+- Is this computer on the same network as the TV? If not, a Fire TV can still be reached through a phone that is: `REMOTE.md`.
 
 Write the answers in `profile/profile.conf` (create it; it overrides `config/*.conf`). Never put names, addresses,
 IPs or passwords in files that go to a public repo.
@@ -28,6 +28,8 @@ ADB debugging ON. Port is always 5555. They must tick "Always allow from this co
 
 ## 3. Run
 
+- Fire TV: before asking which apps to keep, run `scripts/app-usage.sh <ip>` and show them the result. Others in the home
+  may use an app they don't. Ask before filling `REMOVE_AMAZON_APPS`: some people use Photos or Music.
 - Chromecast needs `home-app/build/seniorhome.apk`: download `seniorhome.apk` from this repo's GitHub
   Releases into that folder, or build it with `home-app/scripts/build.sh` (JDK 17+ and Android build-tools).
 - Dry run first, tell the person what will change, get their OK, then run for real:
@@ -40,14 +42,15 @@ ADB debugging ON. Port is always 5555. They must tick "Always allow from this co
 - Have them press Home with the real remote, open each app, and unplug the TV device for 10 seconds:
   the home screen must come back by itself.
 - They sign in to the apps themselves. Never ask for or type their passwords.
-- Fire TV: finish `SETUP.md`.
+- Fire TV: `scripts/check-restart.sh <ip>` does the restart test. Then finish `SETUP.md`: the on-screen privacy check is
+  required, because Amazon turns settings back on by itself.
 
 ## Rules
 
 - Only disable packages, never uninstall system ones. `config/never-disable.txt` is off limits.
 - Check what is on screen (`dumpsys window | grep mCurrentFocus`) before pressing keys or opening apps: someone may be watching.
 - Never tell them to turn off Play Protect. If it blocks an install, explain it and let them decide on the TV.
-- Never forward ADB's port on a router. For help from far away, use a VPN.
+- Never forward ADB's port on a router. For help from far away, use a VPN or `REMOTE.md`.
 - On weak Wi-Fi plain `adb install` can hang forever. Use `install_apk` and `tv` from `scripts/lib-adb.sh`.
 
 ## How the pieces fit
