@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tv.seniorstick.home">
+    <!-- Only to show whether the TV is online. No INTERNET permission: the app cannot send anything anywhere. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-feature android:name="android.software.leanback" android:required="true"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <queries>
+        <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent>
+        <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
+    </queries>
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:banner="@drawable/banner"
+        android:theme="@style/Theme.Home" android:allowBackup="false" android:hardwareAccelerated="true">
+        <activity android:name=".HomeActivity" android:launchMode="singleTask" android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.HOME"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".NatureDream" android:label="@string/dream_name"
+            android:permission="android.permission.BIND_DREAM_SERVICE" android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </service>
+        <!-- Settings written over ADB by setup-chromecast.sh. Only the shell and the system hold this permission. -->
+        <provider android:name=".ConfigProvider" android:authorities="tv.seniorstick.home.config" android:exported="true"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS"/>
+    </application>
+</manifest>

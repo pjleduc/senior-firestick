@@ -5,3 +5,5 @@ wifi-tile/keystore/
 .DS_Store
 apks/
 state/
+profile/
+home-app/keystore/

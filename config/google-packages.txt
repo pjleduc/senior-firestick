@@ -1,0 +1,21 @@
+# Packages setup-chromecast.sh turns off on a Chromecast with Google TV (Android 12-14). Disabled,
+# never uninstalled: restore-chromecast.sh turns them back on. TalkBack, text-to-speech, the Play
+# Store, Play services, Cast and system updates are left alone on purpose.
+
+# --- ads and tracking ---
+com.google.android.adservices.api
+com.google.android.ext.adservices.api
+com.google.android.ondevicepersonalization.services
+com.google.android.federatedcompute
+com.google.android.tvrecommendations
+com.google.android.partnersetup
+
+# --- usage reports ---
+com.google.android.tv.remotecontrol.logging
+com.android.tv.feedbackconsent
+com.google.android.feedback
+
+# --- unused extras ---
+com.google.android.apps.education.cast2class
+com.google.android.play.games
+com.google.android.videos
