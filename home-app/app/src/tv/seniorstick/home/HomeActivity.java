@@ -199,6 +199,10 @@ public class HomeActivity extends Activity {
         return null;
     }
 
+    private long updated(String pkg) {
+        try { return pm.getPackageInfo(pkg, 0).lastUpdateTime; } catch (PackageManager.NameNotFoundException e) { return 0; }
+    }
+
     private CharSequence label(String pkg) {
         try { ApplicationInfo ai = pm.getApplicationInfo(pkg, 0); return ai.loadLabel(pm); } catch (Exception e) { return pkg; }
     }
@@ -284,8 +288,8 @@ public class HomeActivity extends Activity {
         card.setBackground(plate);
         Drawable d = banner(pkg);
         if (d != null) {
-            card.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            card.setImageDrawable(d);
+            card.setScaleType(ImageView.ScaleType.FIT_XY);
+            card.setImageBitmap(Logo.tile(pkg + updated(pkg), d, w, h));
         } else {
             card.setScaleType(ImageView.ScaleType.FIT_CENTER);
             int p = Ui.dp(this, 16);
