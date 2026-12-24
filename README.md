@@ -5,7 +5,14 @@ without help: big tiles, large clock and date, no ads, much less tracking. No ro
 
 ## Easiest way: let Claude Code do it
 
-On a computer on the same Wi-Fi as the TV, clone this repo, open [Claude Code](https://claude.com/claude-code) in it and say:
+On a computer on the same Wi-Fi as the TV:
+
+```
+git clone https://github.com/pjleduc/senior-tv.git
+cd senior-tv
+```
+
+Open [Claude Code](https://claude.com/claude-code) there and say:
 
 > Set up my grandmother's TV.
 
@@ -20,8 +27,8 @@ It reads [CLAUDE.md](CLAUDE.md), asks which apps they watch, tells you what to p
 - Google's home screen, its ads, ad services and usage reports are turned off. TalkBack, casting and updates still work.
 - The app has no internet permission, so it cannot send anything anywhere. English and French.
 
-By hand: pair with `adb pair` (steps in [CLAUDE.md](CLAUDE.md)), put `seniorhome.apk` from Releases in
-`home-app/build/`, edit `config/chromecast.conf` if you like, then:
+By hand: pair with `adb pair` (steps in [CLAUDE.md](CLAUDE.md)), put `seniorhome.apk` from
+[Releases](https://github.com/pjleduc/senior-tv/releases/latest) in `home-app/build/` (create the folder), edit `config/chromecast.conf` if you like, then:
 
 ```
 scripts/setup-chromecast.sh <ip:port> --dry-run
@@ -29,7 +36,10 @@ scripts/setup-chromecast.sh <ip:port>
 scripts/restore-chromecast.sh <ip:port>     # undo
 ```
 
-Tested on the Chromecast with Google TV 4K, Android 14. The rest of this page is about the Fire TV Stick.
+Tested on two Chromecasts with Google TV 4K, Android 14, one of them through a restart. **Not tested yet:** the undo script
+on a real device, a brand-new Chromecast, and the "No internet" message. Reports are welcome.
+
+The rest of this page is about the Fire TV Stick.
 
 # Fire TV Stick
 
