@@ -1,8 +1,10 @@
 package tv.seniorstick.home;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -63,6 +65,11 @@ public class HomeActivity extends Activity {
     private final ConnectivityManager.NetworkCallback netWatch = new ConnectivityManager.NetworkCallback() {
         @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities c) { ui.post(HomeActivity.this::showOnline); }
         @Override public void onLost(Network n) { ui.post(HomeActivity.this::showOnline); }
+    };
+
+    /** Apps installed, removed or turned off while the home screen is showing. */
+    private final BroadcastReceiver appWatch = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { buildDock(); }
     };
 
     private String cfg(String key, String def) { return ConfigProvider.get(this, key, def); }
@@ -132,10 +139,16 @@ public class HomeActivity extends Activity {
         buildDock();
         wall.start();
         net.registerDefaultNetworkCallback(netWatch);
+        IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
+        f.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        f.addAction(Intent.ACTION_PACKAGE_CHANGED);
+        f.addDataScheme("package");
+        registerReceiver(appWatch, f);
     }
 
     @Override protected void onStop() {
         net.unregisterNetworkCallback(netWatch);
+        unregisterReceiver(appWatch);
         wall.stop();
         super.onStop();
     }
@@ -143,6 +156,14 @@ public class HomeActivity extends Activity {
     @Override protected void onDestroy() {
         wall.release();
         super.onDestroy();
+    }
+
+    /** Home pressed: always the same starting point, the first tile. */
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        lastFocus = 0;
+        helperShown = is("helper", "hidden", "shown");
+        if (grid.getChildCount() > 0) buildDock();
     }
 
     /** This is the home screen: Back has nowhere to go. */
@@ -253,6 +274,7 @@ public class HomeActivity extends Activity {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setClipChildren(false);
         box.setFocusable(true);
+        box.setFocusableInTouchMode(true); // keep a tile selected even after a touch event (phone remote, ADB)
         box.setClickable(true);
 
         final ImageView card = new ImageView(this);
@@ -328,6 +350,7 @@ public class HomeActivity extends Activity {
         t.setBackground(chipBackground(0x26FFFFFF));
         t.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{0xFF111111, 0xFFFFFFFF}));
         t.setFocusable(true);
+        t.setFocusableInTouchMode(true);
         t.setClickable(true);
         final int idx = focusables.size();
         focusables.add(t);
