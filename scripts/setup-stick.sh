@@ -30,7 +30,10 @@ FF_SET="update_check=off,clock=$CLOCK,clock_size=$CLOCK_SIZE,date=$SHOW_DATE,nig
 say(){ printf '\n== %s\n' "$*"; }
 run(){ if [ "$DRY" = --dry-run ]; then echo "  would: $*" >&2; else "$@"; fi; }
 tv(){ adb -s "$IP" shell "$@" </dev/null | tr -d '\r'; }
-put(){ run adb -s "$IP" shell settings put "$1" "$2" "$3"; }
+put(){ # the TV's shell parses the line again, so quote the value: names can hold spaces and apostrophes
+  local q; q=$(printf %s "$3" | sed "s/'/'\\\\''/g")
+  run adb -s "$IP" shell "settings put $1 $2 '$q'"
+}
 has(){ tv pm list packages "$1" | grep -qx "package:$1"; }
 fetch(){ # fetch <url> <sha256> <file>  -> prints local path
   local f=$CACHE/$3
