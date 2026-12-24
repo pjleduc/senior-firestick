@@ -25,7 +25,7 @@ FF=com.fireframe.home
 FF_SVC=$FF/$FF.HomeService
 # Keys from FireFrame's SettingsPages.java. update_check=off: no "update available" message on the
 # home screen (re-running this script is how the pinned version gets updated). Dock order, folders and hidden apps can't be set this way.
-FF_SET="update_check=off,clock=$CLOCK,clock_size=$CLOCK_SIZE,date=$SHOW_DATE,night=off,dock_size=$DOCK_SIZE,dock_fit=on,hud=on,amazon_block=on,labels=$LABELS"
+FF_SET="update_check=off,clock=$CLOCK,clock_size=$CLOCK_SIZE,date=$SHOW_DATE,night=off,dock_size=$DOCK_SIZE,dock_fit=on,hud=on,amazon_block=on,labels=$LABELS,dock_style=$DOCK_STYLE,icons=$ICONS"
 
 say(){ printf '\n== %s\n' "$*"; }
 run(){ if [ "$DRY" = --dry-run ]; then echo "  would: $*" >&2; else "$@"; fi; }
@@ -39,6 +39,15 @@ fetch(){ # fetch <url> <sha256> <file>  -> prints local path
   echo "$f"
 }
 export IP DRY ROOT CACHE; export -f say run tv put has fetch
+
+# REMOVE_AMAZON_APPS names -> packages, for debloat-stick.sh
+EXTRA=""
+for n in $REMOVE_AMAZON_APPS; do
+  found=$(awk -v n="$n" '!/^[ \t]*#/ && NF && (n=="all" || $1==n) {print $2}' "$ROOT/config/optional-apps.txt")
+  [ -n "$found" ] || { echo "Unknown name in REMOVE_AMAZON_APPS: $n (see config/optional-apps.txt)" >&2; exit 1; }
+  EXTRA="$EXTRA $found"
+done
+EXTRA=$(echo $EXTRA); export EXTRA
 
 say "Connect $IP"
 adb connect "$IP" >/dev/null || true
@@ -58,7 +67,7 @@ if [ "$DRY" = --dry-run ]; then echo "  would save to $STATE/backup-<date>/"; el
 fi
 
 say "Debloat (Amazon ads, tracking, telemetry, demos; disable only)"
-if [ "$DRY" = --dry-run ]; then echo "  would run scripts/debloat-stick.sh"; else "$ROOT/scripts/debloat-stick.sh" "$IP"; fi
+if [ "$DRY" = --dry-run ]; then echo "  would run scripts/debloat-stick.sh${EXTRA:+, also turning off: $EXTRA}"; else "$ROOT/scripts/debloat-stick.sh" "$IP"; fi
 
 say "Easier to read"
 put system font_scale "$FONT_SCALE"
@@ -105,4 +114,7 @@ if [ -n "$WALLPAPER" ]; then
   sleep 2; run adb -s "$IP" shell rm -f $W
 fi
 
+echo
+echo "Amazon can turn app usage collection and the Alexa wake word back on, even without a restart."
+echo "Check Settings > Preferences > Privacy Settings on the TV: all three switches should read OFF."
 say "Done. Finish with the remote: SETUP.md$([ -f "$ROOT/profile/SETUP.md" ] && echo ', then profile/SETUP.md')."

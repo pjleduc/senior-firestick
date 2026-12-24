@@ -10,7 +10,8 @@ apps: which apps a person wants is up to them (see "One person's setup" below).
 - [FireFrame](https://github.com/dyascj/FireFrame) replaces Amazon's home screen: one row of big tiles,
   large clock and date, optional weather and your own wallpaper, no ads or autoplaying trailers.
   The Home button keeps bringing it back. Amazon's launcher is not removed.
-- Larger system text (font scale 1.3).
+- Optional larger system text (`FONT_SCALE`). The default is normal size, because at 1.3 some apps (Helix TV)
+  cut off their titles.
 - A **Wi-Fi tile** (built here, `wifi-tile/`) that opens the Wi-Fi settings in one press, for the most
   common "it doesn't work" call.
 - Amazon's featured-content autoplay off, no pop-up notifications over the show, no FireFrame
@@ -18,22 +19,30 @@ apps: which apps a person wants is up to them (see "One person's setup" below).
 - Optional: high-contrast text, a friendlier device name (`config/stick.conf`).
 
 **Private**
-- Device usage data, app usage data and interest-based ads off; a fresh advertising ID.
+- Device usage data, app usage data and interest-based ads off; a fresh advertising ID. Amazon can turn some
+  of this back on (see Known limits).
 - Location off, Alexa wake word off.
 - About 30 Amazon ad, tracking (including ACR screen fingerprinting), telemetry and demo packages
   disabled (`config/packages.txt`). Packages Amazon won't let you disable get no background running and
-  no background data (`config/protected.txt`). Settings, remote pairing, input switching, the Appstore
-  and updates are never touched (`config/never-disable.txt`).
+  no background data (`config/protected.txt`). Settings, remote pairing, input switching and the
+  Appstore are never touched (`config/never-disable.txt`). The Fire OS updater is one of the restricted
+  packages, so check for updates by hand now and then.
+- Optional: Amazon's Kids, Luna, miniTV, Music, Photos, Game Center and Smart Home apps off
+  (`REMOVE_AMAZON_APPS`, names in `config/optional-apps.txt`).
 
 ## Use
 
 1. On the stick: Settings > My Fire TV > About, press OK 7 times on the stick's name. Then Developer
    Options > **ADB debugging ON**. Note the IP under About > Network.
-2. Edit `config/stick.conf` if you like (clock, text size, weather city, wallpaper).
+2. Edit `config/stick.conf` if you like (clock, text size, dock and icon style, weather city, wallpaper).
+   `scripts/app-usage.sh <stick-ip>` shows which apps were really used in the past year.
 3. `scripts/setup-stick.sh <stick-ip> --dry-run`, then without `--dry-run`. On the TV, tick
    **Always allow from this computer**.
 4. Finish at the TV: [SETUP.md](SETUP.md). Everything the script can do remotely, it does; SETUP.md is
    only what needs a person with the remote, plus optional extras.
+5. `scripts/check-restart.sh <stick-ip>` restarts the stick and checks that the home screen comes back.
+
+Not on the same network as the stick? [REMOTE.md](REMOTE.md) does it through a phone, with no router changes.
 
 Needs `adb` and, for the Wi-Fi tile, a JDK and the Android build tools (see `wifi-tile/scripts/build.sh`).
 
@@ -42,8 +51,8 @@ Fire OS 7/8 sticks should work; packages missing on a model are skipped. Fire OS
 
 ## Undo
 
-- `scripts/restore-stick.sh <stick-ip>` re-enables every package it disabled.
-- The settings before the run are saved in `state/<ip>/backup-*/` (not committed).
+- `scripts/restore-stick.sh <stick-ip>` re-enables every package it disabled and puts back the settings saved
+  before the first run (`state/<ip>/backup-*/`, not committed). That includes the privacy settings.
 - Uninstall `com.fireframe.home` to go back to Amazon's home screen.
 
 ## Known limits
@@ -55,8 +64,11 @@ Fire OS 7/8 sticks should work; packages missing on a model are skipped. Fire OS
   workarounds.
 
 - FireFrame's dock order, folders and hidden apps can only be set with the remote (SETUP.md).
-- After a reboot Amazon turns two internal flags back on (`pact_usage_collection_enabled`,
-  `alexa_wake_word_disabled`). The on-screen Privacy toggles stay off; re-running the script resets them.
+- Amazon turns app usage collection (`pact_usage_collection_enabled`) and the Alexa wake word
+  (`alexa_wake_word_disabled`) back on, after a reboot and sometimes without one. Re-running the script only
+  helps for a while. ADB can't open the Privacy screen, so check its three switches on the TV (SETUP.md).
+- Amazon's core metrics and messaging services keep running: some can't be disabled, and disabling others can
+  stop the stick from starting. Streaming apps also collect their own data.
 - A Fire OS update may re-enable a few packages. Re-run the script after updates.
 - "Unable to Detect Your Remote" right after a reboot is the remote waking up; OK dismisses it.
 
