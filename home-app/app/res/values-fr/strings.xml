@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Accueil</string>
+    <string name="dream_name">Nature</string>
+    <string name="settings">Paramètres</string>
+    <string name="online">Wi-Fi OK</string>
+    <string name="offline">Pas d\'Internet : appuyez ici</string>
+</resources>

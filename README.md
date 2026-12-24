@@ -1,8 +1,40 @@
-# Senior Fire TV Stick
+# Senior TV
 
-Turns an Amazon Fire TV Stick into a TV an older person can use without help, and stops Amazon from
-watching what they do. One script over ADB, no root, everything reversible. It installs no streaming
-apps: which apps a person wants is up to them (see "One person's setup" below).
+Turns a **Chromecast with Google TV** or an **Amazon Fire TV Stick** into a TV an older person can use
+without help: big tiles, large clock and date, no ads, much less tracking. No root, everything reversible.
+
+## Easiest way: let Claude Code do it
+
+On a computer on the same Wi-Fi as the TV, clone this repo, open [Claude Code](https://claude.com/claude-code) in it and say:
+
+> Set up my grandmother's TV.
+
+It reads [CLAUDE.md](CLAUDE.md), asks which apps they watch, tells you what to press on the remote, and does the rest.
+
+## Chromecast with Google TV
+
+- **A home screen made for this** (`home-app/`): a grid of big tiles with their names, a yellow ring around the
+  selected one, a large clock with the day and date, and calm nature photos. The Home button opens it.
+- **Wi-Fi button**: says "Wi-Fi OK", or turns red with "No internet: press here".
+- **Hard to get lost**: Play Store and Settings are hidden. A helper presses **Up 5 times** to show them.
+- Google's home screen, its ads, ad services and usage reports are turned off. TalkBack, casting and updates still work.
+- The app has no internet permission, so it cannot send anything anywhere. English and French.
+
+By hand: pair with `adb pair` (steps in [CLAUDE.md](CLAUDE.md)), put `seniorhome.apk` from Releases in
+`home-app/build/`, edit `config/chromecast.conf` if you like, then:
+
+```
+scripts/setup-chromecast.sh <ip:port> --dry-run
+scripts/setup-chromecast.sh <ip:port>
+scripts/restore-chromecast.sh <ip:port>     # undo
+```
+
+Tested on the Chromecast with Google TV 4K, Android 14. The rest of this page is about the Fire TV Stick.
+
+# Fire TV Stick
+
+One script over ADB. It installs no streaming apps: which apps a person wants is up to them
+(see "One person's setup" below).
 
 ## What it does
 
